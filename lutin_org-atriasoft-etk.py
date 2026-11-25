@@ -1,78 +1,84 @@
 #!/usr/bin/python
-import realog.debug as debug
+import os
+
+import lutin.image as image
+import lutin.multiprocess as lutinMultiprocess
 import lutin.tools as tools
 import realog.debug as debug
-import lutin.image as image
-import os
-import lutin.multiprocess as lutinMultiprocess
 
 
 def get_type():
-	return "LIBRARY_DYNAMIC"
+    return "LIBRARY_DYNAMIC"
+
 
 def get_desc():
-	return "Ewol Tool Kit"
+    return "Ewol Tool Kit"
+
 
 def get_licence():
-	return "MPL-2"
+    return "MPL-2"
+
 
 def get_compagny_type():
-	return "org"
+    return "org"
+
 
 def get_compagny_name():
-	return "atria-soft"
+    return "atria-soft"
 
-#def get_maintainer():
-#	return "authors.txt"
 
-#def get_version():
-#	return "version.txt"
+# def get_maintainer():
+# return "authors.txt"
+
+# def get_version():
+# return "version.txt"
+
 
 def configure(target, my_module):
+    my_module.add_src_file(
+        [
+            "src/main/org/atriasoft/etk/BorderRadius.java",
+            "src/main/org/atriasoft/etk/Color.java",
+            "src/main/org/atriasoft/etk/ConfigFont.java",
+            "src/main/org/atriasoft/etk/Configs.java",
+            "src/main/org/atriasoft/etk/Dimension1f.java",
+            "src/main/org/atriasoft/etk/Dimension2f.java",
+            "src/main/org/atriasoft/etk/Dimension3f.java",
+            "src/main/org/atriasoft/etk/DimensionBorderRadius.java",
+            "src/main/org/atriasoft/etk/DimensionInsets.java",
+            "src/main/org/atriasoft/etk/Distance.java",
+            "src/main/org/atriasoft/etk/Insets.java",
+            "src/main/org/atriasoft/etk/NativeLoader.java",
+            "src/main/org/atriasoft/etk/Platform.java",
+            "src/main/org/atriasoft/etk/ThreadAbstract.java",
+            "src/main/org/atriasoft/etk/Tools.java",
+            "src/main/org/atriasoft/etk/Uri.java",
+            "src/main/org/atriasoft/etk/math/Constant.java",
+            "src/main/org/atriasoft/etk/math/FMath.java",
+            "src/main/org/atriasoft/etk/math/Matrix2x3f.java",
+            "src/main/org/atriasoft/etk/math/Matrix3f.java",
+            "src/main/org/atriasoft/etk/math/Matrix4f.java",
+            "src/main/org/atriasoft/etk/math/Quaternion.java",
+            "src/main/org/atriasoft/etk/math/Transform3D.java",
+            "src/main/org/atriasoft/etk/math/Vector2b.java",
+            "src/main/org/atriasoft/etk/math/Vector2f.java",
+            "src/main/org/atriasoft/etk/math/Vector2i.java",
+            "src/main/org/atriasoft/etk/math/Vector3b.java",
+            "src/main/org/atriasoft/etk/math/Vector3f.java",
+            "src/main/org/atriasoft/etk/math/Vector3i.java",
+            "src/main/org/atriasoft/etk/math/Vector4f.java",
+            "src/main/org/atriasoft/etk/theme/Theme.java",
+            "src/main/org/atriasoft/etk/util/ArraysTools.java",
+            "src/main/org/atriasoft/etk/util/AutoUnLock.java",
+            "src/main/org/atriasoft/etk/util/Dynamic.java",
+            "src/main/org/atriasoft/etk/util/FilePos.java",
+            "src/main/org/atriasoft/etk/util/Pair.java",
+        ]
+    )
+    my_module.add_path("src/main/", type="java")
 
-	my_module.add_src_file([
-	    'src/module-info.java',
-	    'src/org/atriasoft/etk/Uri.java',
-	    'src/org/atriasoft/etk/Distance.java',
-	    'src/org/atriasoft/etk/ThreadAbstract.java',
-	    'src/org/atriasoft/etk/ConfigFont.java',
-	    'src/org/atriasoft/etk/math/Matrix3f.java',
-	    'src/org/atriasoft/etk/math/Vector3f.java',
-	    'src/org/atriasoft/etk/math/Constant.java',
-	    'src/org/atriasoft/etk/math/Matrix2x3f.java',
-	    'src/org/atriasoft/etk/math/Vector2b.java',
-	    'src/org/atriasoft/etk/math/Quaternion.java',
-	    'src/org/atriasoft/etk/math/Matrix4f.java',
-	    'src/org/atriasoft/etk/math/Vector4f.java',
-	    'src/org/atriasoft/etk/math/Vector2i.java',
-	    'src/org/atriasoft/etk/math/Vector2f.java',
-	    'src/org/atriasoft/etk/math/Vector3i.java',
-	    'src/org/atriasoft/etk/math/Transform3D.java',
-	    'src/org/atriasoft/etk/math/FMath.java',
-	    'src/org/atriasoft/etk/util/Pair.java',
-	    'src/org/atriasoft/etk/util/Dynamic.java',
-	    'src/org/atriasoft/etk/util/ArraysTools.java',
-	    'src/org/atriasoft/etk/internal/LOGGER.java',
-	    'src/org/atriasoft/etk/theme/Theme.java',
-	    'src/org/atriasoft/etk/Tools.java',
-	    'src/org/atriasoft/etk/Configs.java',
-	    'src/org/atriasoft/etk/Color.java',
-	    'src/org/atriasoft/etk/Dimension1D.java',
-	    'src/org/atriasoft/etk/Dimension.java',
-	    ])
-	my_module.add_path('src/', type='java')
-	
-	my_module.add_depend([
-	    'io-scenarium-logger'
-	    ])
-	
-	my_module.add_path([
-	    'lib/spotbugs-annotations-4.2.2.jar'
-	    ],
-	    type='java',
-	    export=True
-	);
-	my_module.add_flag('java', "RELEASE_15_PREVIEW");
-	
-	return True
-
+    my_module.add_external_depend("maven", "org.slf4j:slf4j-api", "2.1.0-alpha1")
+    my_module.add_external_depend(
+        "maven", "com.github.spotbugs:spotbugs-annotations", "4.9.8"
+    )
+    return True
