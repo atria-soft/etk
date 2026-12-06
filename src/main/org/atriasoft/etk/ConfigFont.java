@@ -17,11 +17,31 @@ public class ConfigFont {
 	private final Map<String, Uri> fonts = new HashMap<>();
 	private String name = "FreeSans";
 	private int size = 12;
-	
+	/** Grows at each font registered: a choice made among the fonts (a fallback) is made again when it changes. */
+	private volatile int revision = 0;
+
 	public void add(final String string, final Uri uri) {
 		this.fonts.put(string, uri);
+		this.revision++;
 	}
-	
+
+	/**
+	 * Whether a font is registered under a name (without the warning of {@link #getFontUri(String)}).
+	 * @param fontName the name
+	 * @return true when {@link #add(String, Uri)} registered it
+	 */
+	public boolean has(final String fontName) {
+		return this.fonts.containsKey(fontName);
+	}
+
+	/**
+	 * The revision of the registered fonts: it changes each time a font is added.
+	 * @return the revision
+	 */
+	public int getRevision() {
+		return this.revision;
+	}
+
 	public Uri getFontUri(final String fontName) {
 		Uri out = this.fonts.get(fontName);
 		if (out == null) {
