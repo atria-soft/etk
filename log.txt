@@ -3,3 +3,7 @@
   normalising semantics on purpose: cameras, ege and the maths rely on it. Additive change only.
 
 2026-11-18 Quaternion.multiply now is multiplyRaw(obj).safeNormalize() (one Hamilton product, same behaviour).
+
+2026-12-06 Uri.getApplicationClass/getApplicationBasePath (a test gives back the application it found, setApplication(null, "")
+  clears it) and Uri.searchedPlaces(uri) (the resource paths a lookup tries, for messages: ewol names them for a missing
+  theme). Additive; findStream shares groupOffset with it.

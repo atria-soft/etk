@@ -100,6 +100,42 @@ public class Uri {
 		return Uri.findStream(uri, true);
 	}
 
+	/** @return the folder of the group of the URI in the resources ({@code "data/"} for DATA), "" for none */
+	private static String groupOffset(final Uri uri) {
+		if (uri.group == null) {
+			return "";
+		}
+		final String groupPath = Uri.genericMap.get(uri.group);
+		LOGGER.trace("    group {} ==> {}", uri.group, groupPath);
+		return groupPath == null ? "" : groupPath;
+	}
+
+	/**
+	 * Where a resource is searched, in the order of the search, for a message that names them: the file itself for
+	 * {@code FILE:}, else {@code application:<path>} (when {@link #setApplication} was called) and
+	 * {@code <lib>:<path>} (for a {@code ?lib=}), the paths in the resources of the class path.
+	 * @param uri the resource
+	 * @return the places searched, empty when there is none (no application, no library)
+	 */
+	public static List<String> searchedPlaces(final Uri uri) {
+		final List<String> out = new ArrayList<>();
+		if ("FILE".equals(uri.group)) {
+			out.add(uri.getPath());
+			return out;
+		}
+		final String offsetGroup = Uri.groupOffset(uri);
+		if (Uri.applicationClass != null) {
+			out.add("application:" + Uri.cleanResourcePath(Uri.applicationBasePath + offsetGroup + uri.path));
+		}
+		final String libName = uri.properties.get("lib");
+		if (libName != null) {
+			final LibraryElement libraryElement = Uri.libraries.get(libName);
+			out.add(libraryElement == null ? "unregistered library '" + libName + "'"
+					: libName + ":" + Uri.cleanResourcePath(libraryElement.basePath + offsetGroup + uri.path));
+		}
+		return out;
+	}
+
 	/**
 	 * Search a resource in the application, then in its library.
 	 * @param uri Resource to search.
@@ -121,14 +157,7 @@ public class Uri {
 				return null;
 			}
 		}
-		String offsetGroup = "";
-		if (uri.group != null) {
-			final String groupPath = Uri.genericMap.get(uri.group);
-			LOGGER.trace("    group {} ==> {}", uri.group, groupPath);
-			if (groupPath != null) {
-				offsetGroup = groupPath;
-			}
-		}
+		final String offsetGroup = Uri.groupOffset(uri);
 		final List<String> tried = new ArrayList<>();
 		if (Uri.applicationClass == null) {
 			LOGGER.trace("    no application class defined");
@@ -206,10 +235,31 @@ public class Uri {
 	public static void setApplication(final Class<?> classHandle) {
 		Uri.setApplication(classHandle, "");
 	}
+
+	/**
+	 * @return the class whose resources hold the files of the application ({@link #setApplication}), null when none
+	 *         was set
+	 */
+	public static Class<?> getApplicationClass() {
+		return Uri.applicationClass;
+	}
+
+	/**
+	 * @return the base folder of the application in its resources, as {@link #setApplication} stored it
+	 *         ({@code "/myapp/"}), "" when none was set
+	 */
+	public static String getApplicationBasePath() {
+		return Uri.applicationBasePath;
+	}
 	
 	public static void setApplication(final Class<?> classHandle, String basePath) {
-		LOGGER.info("Set application reference : {}  base path={}", classHandle.getCanonicalName(), basePath);
+		LOGGER.info("Set application reference : {}  base path={}", classHandle == null ? null : classHandle.getCanonicalName(), basePath);
 		Uri.applicationClass = classHandle;
+		if (classHandle == null) {
+			// no application any more (a test gives back the state it found)
+			Uri.applicationBasePath = "";
+			return;
+		}
 		if (basePath == null || basePath.isEmpty()) {
 			basePath = "/";
 		}
